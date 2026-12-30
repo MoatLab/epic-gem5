@@ -143,6 +143,8 @@ RiscvProcess::argsInit(int pageSize)
 
     // Determine stack size and populate auxv
     Addr stack_top = memState->getStackMin();
+    // The AT_RANDOM bytes sit at the top of the stack, above argv and envp.
+    const Addr random_addr = stack_top - RandomBytes;
     stack_top -= RandomBytes;
     for (const std::string& arg: argv)
         stack_top -= arg.size() + 1;
@@ -159,7 +161,7 @@ RiscvProcess::argsInit(int pageSize)
         auxv.emplace_back(gem5::auxv::Base, getBias());
         auxv.emplace_back(gem5::auxv::Pagesz, PageBytes);
         auxv.emplace_back(gem5::auxv::Secure, 0);
-        auxv.emplace_back(gem5::auxv::Random, stack_top);
+        auxv.emplace_back(gem5::auxv::Random, random_addr);
         auxv.emplace_back(gem5::auxv::Null, 0);
     }
     stack_top -= (1 + argv.size()) * addrSize +

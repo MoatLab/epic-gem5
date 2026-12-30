@@ -1,0 +1,16 @@
+import os
+
+Import('*')
+
+if not env['CONF']['USE_RISCV_ISA']:
+    Return()
+
+stack = os.environ.get('EPIC_REPO', Dir('#').Dir('../epic-stack').abspath)
+env.Append(CPPPATH=[os.path.join(stack, 'runtime', 'include'), os.path.join(stack, 'runtime', 'nfp')])
+
+SimObject('EpicNfp.py', sim_objects=[
+    'EpicWorkerCtl', 'EpicFlashChannel', 'EpicSlmDma',
+], enums=['EpicPageMapping'])
+Source('worker_ctl.cc')
+Source('flash_channel.cc')
+Source('slm_dma.cc')

@@ -1,4 +1,31 @@
-# The gem5 Simulator
+# gem5 for Epic
+
+This fork models a RISC-V near-flash processor (NFP), its [flash channel
+and DMA engine](src/dev/epic). The [Epic driver](util/epic_gem5.py) runs
+a recorded kernel launch and checks the results in shared local memory.
+
+Activate Epic's virtual environment, then build gem5 and install the driver
+from `epic-gem5/`. The build reads headers from `../epic-stack/runtime`.
+For another layout, set `EPIC_REPO` to the absolute path of `epic-stack`.
+
+```sh
+sudo apt install scons m4 zlib1g-dev
+scons -j8 build/RISCV/gem5.opt
+python3 -m pip install -e util
+```
+
+Follow “Record and replay a call” in `epic-stack/docs/toolchain.md` to
+record a scan. From `epic-stack/` in the same shell, rerun launch 0 twice.
+
+```sh
+python3 -m epic_gem5 --compile build/trace/compile --dump build/trace/dump \
+    --out build/nfp --runs 2 0
+```
+
+The final `0` selects `launch-0.bin`. The driver compares the two event
+traces and saves `build/nfp/0/worker-events.csv`.
+
+## The gem5 Simulator
 
 This is the repository for the gem5 simulator. It contains the full source code
 for the simulator and all tests and regressions.
